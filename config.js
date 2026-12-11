@@ -107,6 +107,25 @@ window.API_BASE = DASHBOARDCONFIG.APIURL;
                     }
                 }
             }
+
+            // Attach Telegram initData — the backend requires a verified identity
+            // for every group-scoped endpoint (the WebApp key alone is public).
+            const tgInitData = (window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) || '';
+            if (tgInitData && isBackendCall) {
+                if (options.headers instanceof Headers) {
+                    if (!options.headers.has('X-Telegram-Init-Data')) {
+                        options.headers.set('X-Telegram-Init-Data', tgInitData);
+                    }
+                } else if (Array.isArray(options.headers)) {
+                    const hasInit = options.headers.some(h => h[0] && h[0].toLowerCase() === 'x-telegram-init-data');
+                    if (!hasInit) options.headers.push(['X-Telegram-Init-Data', tgInitData]);
+                } else {
+                    options.headers = options.headers || {};
+                    if (!options.headers['X-Telegram-Init-Data']) {
+                        options.headers['X-Telegram-Init-Data'] = tgInitData;
+                    }
+                }
+            }
         } catch (err) {
             // Silently continue without blocking fetch
         }
