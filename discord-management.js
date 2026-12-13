@@ -1572,6 +1572,9 @@
             btn.classList.toggle("active", btn.dataset.tab === name);
         });
         if (scroll) window.scrollTo({ top: 0, behavior: "smooth" });
+        if (name === "tickets") {
+            loadTicketsList();
+        }
     }
     window.showDiscordTab = showTab;
 
