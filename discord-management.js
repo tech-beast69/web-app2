@@ -1419,10 +1419,42 @@
         }
     }
 
+    /* ── Tabs ── */
+    const TAB_GROUPS = {
+        overview: ["overview"],
+        setup: ["server", "setup-flow", "quick-setup"],
+        moderation: ["core-controls", "exemptions", "filters"],
+        join: ["join-gate"],
+        tickets: ["tickets"],
+        cases: ["cases"]
+    };
+
+    function showTab(name, scroll = true) {
+        const ids = TAB_GROUPS[name] || TAB_GROUPS.overview;
+        document.querySelectorAll("section[data-tab-panel]").forEach(sec => {
+            sec.classList.toggle("active", ids.includes(sec.id));
+        });
+        document.querySelectorAll("button.quick-link[data-tab]").forEach(btn => {
+            btn.classList.toggle("active", btn.dataset.tab === name);
+        });
+        if (scroll) window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+    window.showDiscordTab = showTab;
+
+    function initTabs() {
+        document.querySelectorAll("button[data-tab]").forEach(btn => {
+            btn.addEventListener("click", () => showTab(btn.dataset.tab));
+        });
+        const hash = (location.hash || "").replace("#", "");
+        const initial = Object.keys(TAB_GROUPS).find(k => TAB_GROUPS[k].includes(hash)) || "overview";
+        showTab(initial, false);
+    }
+
     /* ── Init ── */
     function init() {
         getAdminId();
         humanizeActionSelects();
+        initTabs();
         renderServers();
         bindEvents();
         if (selectedGuildId()) {
