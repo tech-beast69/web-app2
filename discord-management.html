@@ -166,6 +166,18 @@
             border-color: var(--accent);
             background: rgba(43,183,168,0.15);
         }
+        button.quick-link {
+            font-family: inherit;
+            cursor: pointer;
+        }
+        .quick-link.active {
+            color: #fff;
+            border-color: var(--accent);
+            background: rgba(43,183,168,0.22);
+            box-shadow: 0 0 0 1px rgba(43,183,168,0.25);
+        }
+        section[data-tab-panel] { display: none; }
+        section[data-tab-panel].active { display: block; }
 
         section {
             padding: 26px 0 0;
@@ -353,7 +365,7 @@
         /* ── Filter chips ── */
         .filter-grid {
             display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
             gap: 10px;
         }
         .feature-card {
@@ -368,7 +380,7 @@
             display: flex; justify-content: space-between; align-items: center;
             margin-bottom: 10px;
         }
-        .feature-name { font-size: 0.85rem; font-weight: 700; color: var(--text); }
+        .feature-name { font-size: 0.85rem; font-weight: 700; color: var(--text); white-space: nowrap; }
         .feature-fields { display: flex; flex-direction: column; gap: 6px; }
 
         /* ── Preset pills ── */
@@ -381,6 +393,73 @@
         }
         .preset-btn:hover { border-color: var(--accent); color: var(--accent); }
         .preset-btn.active { background: var(--accent-glow); border-color: var(--accent); color: var(--accent); }
+        .preset-badge {
+            display: inline-block;
+            margin-left: 4px;
+            padding: 2px 6px;
+            border-radius: 999px;
+            background: var(--accent-glow);
+            color: var(--accent);
+            font-size: 0.58rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            vertical-align: middle;
+        }
+        .preset-help {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            line-height: 1.55;
+            margin: 8px 0 12px;
+        }
+        .tip {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+            margin-left: 4px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.66rem;
+            font-weight: 800;
+            line-height: 1;
+            cursor: help;
+            position: relative;
+            background: rgba(255,255,255,0.04);
+            flex: 0 0 auto;
+            vertical-align: middle;
+        }
+        .tip:hover, .tip:focus {
+            color: #fff;
+            border-color: var(--accent);
+            outline: none;
+        }
+        .tip::after {
+            content: attr(data-tip);
+            position: absolute;
+            left: 50%;
+            bottom: calc(100% + 8px);
+            transform: translateX(-50%);
+            width: max-content;
+            max-width: min(260px, 72vw);
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: #0b1218;
+            color: #dbe7f3;
+            border: 1px solid var(--border);
+            font-size: 0.72rem;
+            font-weight: 400;
+            line-height: 1.45;
+            text-align: left;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.15s;
+            z-index: 300;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+        }
+        .tip:hover::after, .tip:focus::after { opacity: 1; }
 
         /* ── Advanced toggle ── */
         .advanced-toggle {
@@ -537,23 +616,19 @@
 
     <div class="quick-nav">
         <div class="quick-nav-inner wrap">
-            <a class="quick-link" href="#overview">Overview</a>
-            <a class="quick-link" href="#server">Server</a>
-            <a class="quick-link" href="#setup-flow">Setup Flow</a>
-            <a class="quick-link" href="#quick-setup">Quick Setup</a>
-            <a class="quick-link" href="#core-controls">Core Controls</a>
-            <a class="quick-link" href="#exemptions">Exemptions</a>
-            <a class="quick-link" href="#filters">Filters</a>
-            <a class="quick-link" href="#join-gate">Join-Gate</a>
-            <a class="quick-link" href="#tickets">Tickets</a>
-            <a class="quick-link" href="#cases">Cases</a>
+            <button class="quick-link" data-tab="overview"><i class="fas fa-gauge-high"></i> Overview</button>
+            <button class="quick-link" data-tab="setup"><i class="fas fa-server"></i> Setup</button>
+            <button class="quick-link" data-tab="moderation"><i class="fas fa-shield-halved"></i> Moderation</button>
+            <button class="quick-link" data-tab="join"><i class="fas fa-user-check"></i> Join Verification</button>
+            <button class="quick-link" data-tab="tickets"><i class="fas fa-ticket"></i> Tickets</button>
+            <button class="quick-link" data-tab="cases"><i class="fas fa-folder-open"></i> Cases</button>
         </div>
     </div>
 
     <div class="wrap">
 
         <!-- ── Overview ── -->
-        <section id="overview">
+        <section data-tab-panel id="overview">
             <div class="section-title"><i class="fas fa-gauge-high"></i> Overview</div>
             <div class="grid-3">
                 <div class="stat-card">
@@ -569,10 +644,24 @@
                     <div class="stat-value" id="lastActionLabel">—</div>
                 </div>
             </div>
+            <div class="card" style="margin-top:16px;">
+                <div class="card-title"><i class="fas fa-rocket"></i> Start here</div>
+                <div class="card-help">Three steps, one tab at a time. Each section saves independently.</div>
+                <ol style="margin:12px 0 0 18px; line-height:1.9; color:var(--text-muted);">
+                    <li><b style="color:#fff;">Setup</b> — pick your server, test the connection, then load the config.</li>
+                    <li><b style="color:#fff;">Moderation</b> — enable Anti-Link + Anti-Spam first; add filters and exemptions as needed.</li>
+                    <li><b style="color:#fff;">Join Verification</b> — choose Captcha, Profile Check, or Both.</li>
+                </ol>
+                <div class="actions-row" style="margin-top:14px;">
+                    <button class="btn btn-primary btn-sm" data-tab="setup">Open Setup</button>
+                    <button class="btn btn-ghost btn-sm" data-tab="moderation">Open Moderation</button>
+                    <button class="btn btn-ghost btn-sm" data-tab="join">Open Join Verification</button>
+                </div>
+            </div>
         </section>
 
         <!-- ── Server Selection ── -->
-        <section id="server">
+        <section data-tab-panel id="server">
             <div class="section-title"><i class="fas fa-server"></i> Server</div>
             <div class="grid-2">
                 <div class="card">
@@ -612,7 +701,7 @@
             </div>
         </section>
 
-        <section id="setup-flow">
+        <section data-tab-panel id="setup-flow">
             <div class="section-title"><i class="fas fa-route"></i> Setup Flow</div>
             <div class="card">
                 <div class="card-help" style="margin-bottom:12px;">Use this order for fastest setup and fewer mistakes.</div>
@@ -642,7 +731,7 @@
         </section>
 
         <!-- ── Quick Setup ── -->
-        <section id="quick-setup">
+        <section data-tab-panel id="quick-setup">
             <div class="section-title"><i class="fas fa-wand-magic-sparkles"></i> Quick Setup</div>
             <div class="card guided-card">
                 <div class="card-header">
@@ -676,8 +765,8 @@
         </section>
 
         <!-- ── Core Controls ── -->
-        <section id="core-controls">
-            <div class="section-title"><i class="fas fa-sliders"></i> Core Controls</div>
+        <section data-tab-panel id="core-controls">
+            <div class="section-title"><i class="fas fa-sliders"></i> Moderation Basics</div>
             <div class="card">
                 <div class="card-header">
                     <div class="card-title"><i class="fas fa-scroll"></i> Log Channel</div>
@@ -728,11 +817,11 @@
 
         </section>
 
-        <section id="exemptions">
-            <div class="section-title"><i class="fas fa-user-shield"></i> Exemptions</div>
+        <section data-tab-panel id="exemptions">
+            <div class="section-title"><i class="fas fa-user-shield"></i> Exempt Roles & Channels</div>
             <div class="card">
                 <div class="card-header">
-                    <div class="card-title"><i class="fas fa-user-shield"></i> Exemptions</div>
+                    <div class="card-title"><i class="fas fa-user-shield"></i> Exempt Roles & Channels</div>
                     <div style="display:flex;gap:8px;align-items:center;">
                         <span class="save-status" id="exemptSaveStatus"></span>
                         <button class="btn-save" id="saveExemptionsBtn"><i class="fas fa-floppy-disk"></i> Save</button>
@@ -779,16 +868,16 @@
         </section>
 
         <!-- ── Filter Settings ── -->
-        <section id="filters">
-            <div class="section-title"><i class="fas fa-filter"></i> Filter Settings</div>
+        <section data-tab-panel id="filters">
+            <div class="section-title"><i class="fas fa-filter"></i> Content Filters</div>
             <div class="card">
                 <div class="card-header">
                     <div class="card-title"><i class="fas fa-boxes-stacked"></i> AutoMod Rules</div>
                     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                         <div class="preset-group">
-                            <button class="preset-btn" id="presetRelaxedBtn">Relaxed</button>
-                            <button class="preset-btn" id="presetBalancedBtn">Balanced</button>
-                            <button class="preset-btn" id="presetStrictBtn">Strict</button>
+                            <button class="preset-btn" id="presetRelaxedBtn" title="High limits, warnings only (learning mode).">Relaxed</button>
+                            <button class="preset-btn" id="presetBalancedBtn" title="Recommended: moderate limits, standard mode.">Balanced <span class="preset-badge">Recommended</span></button>
+                            <button class="preset-btn" id="presetStrictBtn" title="Low limits, delete + timeout (aggressive mode).">Strict</button>
                         </div>
                         <div style="display:flex;gap:8px;align-items:center;">
                             <span class="save-status" id="filterSaveStatus"></span>
@@ -796,6 +885,10 @@
                         </div>
                     </div>
                 </div>
+                <p class="preset-help">
+                    <b>Relaxed</b> = high limits + warnings only · <b>Balanced</b> = recommended for most servers · <b>Strict</b> = low limits + delete/timeout.
+                    Presets only change the limits below — review, then click <b>Save All Filters</b>.
+                </p>
                 <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:14px;">
                     Action labels use plain language. Internally these map to the same moderation actions.
                 </p>
@@ -809,11 +902,16 @@
                             <label class="toggle"><input type="checkbox" id="antiSpamEnabled"><span class="toggle-slider"></span></label>
                         </div>
                         <div class="feature-fields">
+                            <label class="field-label" for="antiSpamAction">Punishment <span class="tip" tabindex="0" data-tip="What happens when the message limit is exceeded.">?</span></label>
                             <select id="antiSpamAction"><option value="warn">warn</option><option value="delete_warn">delete_warn</option><option value="delete_timeout">delete_timeout</option><option value="timeout">timeout</option><option value="kick">kick</option><option value="ban">ban</option></select>
-                            <input id="antiSpamLimit" type="number" min="2" max="30" placeholder="Max msgs (default 6)">
-                            <input id="antiSpamWindow" type="number" min="3" max="120" placeholder="Window secs (default 10)">
-                            <input id="duplicateLimit" type="number" min="2" max="20" placeholder="Duplicate limit (default 4)">
-                            <input id="spamTimeoutSeconds" type="number" min="60" max="2419200" placeholder="Timeout secs">
+                            <label class="field-label" for="antiSpamLimit">Max messages <span class="tip" tabindex="0" data-tip="Messages allowed inside the time window before action.">?</span></label>
+                            <input id="antiSpamLimit" type="number" min="2" max="30" placeholder="e.g. 6">
+                            <label class="field-label" for="antiSpamWindow">Time window (seconds) <span class="tip" tabindex="0" data-tip="How long the message count is measured over.">?</span></label>
+                            <input id="antiSpamWindow" type="number" min="3" max="120" placeholder="e.g. 10">
+                            <label class="field-label" for="duplicateLimit">Duplicate messages <span class="tip" tabindex="0" data-tip="The same message repeated this many times triggers spam.">?</span></label>
+                            <input id="duplicateLimit" type="number" min="2" max="20" placeholder="e.g. 4">
+                            <label class="field-label" for="spamTimeoutSeconds">Timeout duration (seconds) <span class="tip" tabindex="0" data-tip="Used when the punishment is Timeout.">?</span></label>
+                            <input id="spamTimeoutSeconds" type="number" min="60" max="2419200" placeholder="e.g. 600">
                         </div>
                     </div>
 
@@ -824,9 +922,12 @@
                             <label class="toggle"><input type="checkbox" id="antiMentionEnabled"><span class="toggle-slider"></span></label>
                         </div>
                         <div class="feature-fields">
+                            <label class="field-label" for="antiMentionAction">Punishment <span class="tip" tabindex="0" data-tip="Action when too many mentions are sent.">?</span></label>
                             <select id="antiMentionAction"><option value="warn">warn</option><option value="delete_warn">delete_warn</option><option value="delete_timeout">delete_timeout</option><option value="timeout">timeout</option></select>
-                            <input id="mentionLimit" type="number" min="1" max="50" placeholder="Max mentions (default 5)">
-                            <input id="mentionTimeoutSeconds" type="number" min="60" max="2419200" placeholder="Timeout secs">
+                            <label class="field-label" for="mentionLimit">Max mentions <span class="tip" tabindex="0" data-tip="Mentions allowed in one message.">?</span></label>
+                            <input id="mentionLimit" type="number" min="1" max="50" placeholder="e.g. 5">
+                            <label class="field-label" for="mentionTimeoutSeconds">Timeout duration (seconds) <span class="tip" tabindex="0" data-tip="Used when the punishment is Timeout.">?</span></label>
+                            <input id="mentionTimeoutSeconds" type="number" min="60" max="2419200" placeholder="e.g. 600">
                         </div>
                     </div>
 
@@ -837,8 +938,10 @@
                             <label class="toggle"><input type="checkbox" id="antiEveryoneEnabled"><span class="toggle-slider"></span></label>
                         </div>
                         <div class="feature-fields">
+                            <label class="field-label" for="antiEveryoneAction">Punishment <span class="tip" tabindex="0" data-tip="Action for @everyone / @here abuse.">?</span></label>
                             <select id="antiEveryoneAction"><option value="warn">warn</option><option value="delete_warn">delete_warn</option><option value="delete_timeout">delete_timeout</option></select>
-                            <input id="everyoneMentionLimit" type="number" min="0" max="10" placeholder="Allowed @everyone (0=none)">
+                            <label class="field-label" for="everyoneMentionLimit">Allowed @everyone mentions <span class="tip" tabindex="0" data-tip="0 = block every @everyone / @here mention.">?</span></label>
+                            <input id="everyoneMentionLimit" type="number" min="0" max="10" placeholder="0 = block all">
                         </div>
                     </div>
 
@@ -849,8 +952,10 @@
                             <label class="toggle"><input type="checkbox" id="antiLinkEnabled"><span class="toggle-slider"></span></label>
                         </div>
                         <div class="feature-fields">
+                            <label class="field-label" for="antiLinkAction">Punishment <span class="tip" tabindex="0" data-tip="Action for links outside the allowed domains.">?</span></label>
                             <select id="antiLinkAction"><option value="warn">warn</option><option value="delete_warn">delete_warn</option><option value="delete_timeout">delete_timeout</option><option value="timeout">timeout</option></select>
-                            <textarea id="allowDomains" class="mono" placeholder="Allowed domains (one per line)&#10;e.g. discord.com"></textarea>
+                            <label class="field-label" for="allowDomains">Allowed domains <span class="tip" tabindex="0" data-tip="One domain per line. Links to these domains are allowed.">?</span></label>
+                            <textarea id="allowDomains" class="mono" placeholder="discord.com&#10;youtube.com"></textarea>
                         </div>
                     </div>
 
@@ -861,6 +966,7 @@
                             <label class="toggle"><input type="checkbox" id="antiInviteEnabled"><span class="toggle-slider"></span></label>
                         </div>
                         <div class="feature-fields">
+                            <label class="field-label" for="antiInviteAction">Punishment <span class="tip" tabindex="0" data-tip="Action for Discord invite links.">?</span></label>
                             <select id="antiInviteAction"><option value="warn">warn</option><option value="delete_warn">delete_warn</option><option value="delete_timeout">delete_timeout</option><option value="timeout">timeout</option></select>
                         </div>
                     </div>
@@ -872,9 +978,12 @@
                             <label class="toggle"><input type="checkbox" id="warnEscalationEnabled"><span class="toggle-slider"></span></label>
                         </div>
                         <div class="feature-fields">
+                            <label class="field-label" for="warnEscalationAction">Punishment at warn cap <span class="tip" tabindex="0" data-tip="Action applied when a user reaches the warn cap.">?</span></label>
                             <select id="warnEscalationAction"><option value="timeout">timeout</option><option value="kick">kick</option><option value="ban">ban</option></select>
-                            <input id="warnMax" type="number" min="2" max="20" placeholder="Warn cap (default 3)">
-                            <input id="warnEscalationTimeoutSeconds" type="number" min="60" max="2419200" placeholder="Timeout secs">
+                            <label class="field-label" for="warnMax">Warn cap <span class="tip" tabindex="0" data-tip="Number of warnings before escalation.">?</span></label>
+                            <input id="warnMax" type="number" min="2" max="20" placeholder="e.g. 3">
+                            <label class="field-label" for="warnEscalationTimeoutSeconds">Timeout duration (seconds) <span class="tip" tabindex="0" data-tip="Used when escalation is Timeout.">?</span></label>
+                            <input id="warnEscalationTimeoutSeconds" type="number" min="60" max="2419200" placeholder="e.g. 600">
                         </div>
                     </div>
 
@@ -896,8 +1005,10 @@
                                 <label class="toggle"><input type="checkbox" id="antiEmojiEnabled"><span class="toggle-slider"></span></label>
                             </div>
                             <div class="feature-fields">
+                                <label class="field-label" for="antiEmojiAction">Punishment <span class="tip" tabindex="0" data-tip="Action when the emoji limit is exceeded.">?</span></label>
                                 <select id="antiEmojiAction"><option value="warn">warn</option><option value="delete_warn">delete_warn</option><option value="delete_timeout">delete_timeout</option></select>
-                                <input id="emojiLimit" type="number" min="1" max="200" placeholder="Max emojis (default 14)">
+                                <label class="field-label" for="emojiLimit">Max emojis <span class="tip" tabindex="0" data-tip="Emojis allowed per message.">?</span></label>
+                                <input id="emojiLimit" type="number" min="1" max="200" placeholder="e.g. 14">
                             </div>
                         </div>
 
@@ -908,8 +1019,10 @@
                                 <label class="toggle"><input type="checkbox" id="antiLineEnabled"><span class="toggle-slider"></span></label>
                             </div>
                             <div class="feature-fields">
+                                <label class="field-label" for="antiLineAction">Punishment <span class="tip" tabindex="0" data-tip="Action when the line limit is exceeded.">?</span></label>
                                 <select id="antiLineAction"><option value="warn">warn</option><option value="delete_warn">delete_warn</option><option value="delete_timeout">delete_timeout</option></select>
-                                <input id="lineLimit" type="number" min="2" max="100" placeholder="Max lines (default 12)">
+                                <label class="field-label" for="lineLimit">Max lines <span class="tip" tabindex="0" data-tip="Line breaks allowed per message.">?</span></label>
+                                <input id="lineLimit" type="number" min="2" max="100" placeholder="e.g. 12">
                             </div>
                         </div>
 
@@ -920,8 +1033,10 @@
                                 <label class="toggle"><input type="checkbox" id="antiLongEnabled"><span class="toggle-slider"></span></label>
                             </div>
                             <div class="feature-fields">
+                                <label class="field-label" for="antiLongAction">Punishment <span class="tip" tabindex="0" data-tip="Action when the character limit is exceeded.">?</span></label>
                                 <select id="antiLongAction"><option value="warn">warn</option><option value="delete_warn">delete_warn</option><option value="delete_timeout">delete_timeout</option></select>
-                                <input id="charLimit" type="number" min="100" max="4000" placeholder="Max chars (default 1400)">
+                                <label class="field-label" for="charLimit">Max characters <span class="tip" tabindex="0" data-tip="Characters allowed per message.">?</span></label>
+                                <input id="charLimit" type="number" min="100" max="4000" placeholder="e.g. 1400">
                             </div>
                         </div>
 
@@ -932,9 +1047,12 @@
                                 <label class="toggle"><input type="checkbox" id="antiCapsEnabled"><span class="toggle-slider"></span></label>
                             </div>
                             <div class="feature-fields">
+                                <label class="field-label" for="antiCapsAction">Punishment <span class="tip" tabindex="0" data-tip="Action when the CAPS ratio is exceeded.">?</span></label>
                                 <select id="antiCapsAction"><option value="warn">warn</option><option value="delete_warn">delete_warn</option><option value="delete_timeout">delete_timeout</option></select>
-                                <input id="capsRatio" type="number" min="0.1" max="1" step="0.05" placeholder="Ratio 0.8">
-                                <input id="capsMinLength" type="number" min="5" max="200" placeholder="Min length (default 14)">
+                                <label class="field-label" for="capsRatio">CAPS ratio <span class="tip" tabindex="0" data-tip="0.8 = 80% uppercase. Range 0.1–1.0.">?</span></label>
+                                <input id="capsRatio" type="number" min="0.1" max="1" step="0.05" placeholder="e.g. 0.8">
+                                <label class="field-label" for="capsMinLength">Minimum message length <span class="tip" tabindex="0" data-tip="Messages shorter than this are ignored by CAPS guard.">?</span></label>
+                                <input id="capsMinLength" type="number" min="5" max="200" placeholder="e.g. 14">
                             </div>
                         </div>
 
@@ -945,8 +1063,10 @@
                                 <label class="toggle"><input type="checkbox" id="antiAttachmentEnabled"><span class="toggle-slider"></span></label>
                             </div>
                             <div class="feature-fields">
+                                <label class="field-label" for="antiAttachmentAction">Punishment <span class="tip" tabindex="0" data-tip="Action when the attachment limit is exceeded.">?</span></label>
                                 <select id="antiAttachmentAction"><option value="warn">warn</option><option value="delete_warn">delete_warn</option><option value="delete_timeout">delete_timeout</option></select>
-                                <input id="attachmentLimit" type="number" min="1" max="20" placeholder="Max attachments (default 3)">
+                                <label class="field-label" for="attachmentLimit">Max attachments <span class="tip" tabindex="0" data-tip="Files/images allowed per message.">?</span></label>
+                                <input id="attachmentLimit" type="number" min="1" max="20" placeholder="e.g. 3">
                             </div>
                         </div>
 
@@ -957,8 +1077,10 @@
                                 <label class="toggle"><input type="checkbox" id="newAccountGuardEnabled"><span class="toggle-slider"></span></label>
                             </div>
                             <div class="feature-fields">
+                                <label class="field-label" for="newAccountAction">Punishment <span class="tip" tabindex="0" data-tip="Action for accounts younger than the minimum age.">?</span></label>
                                 <select id="newAccountAction"><option value="log">log</option><option value="warn">warn</option><option value="delete_warn">delete_warn</option><option value="delete_timeout">delete_timeout</option><option value="kick">kick</option><option value="ban">ban</option></select>
-                                <input id="newAccountAgeMinutes" type="number" min="1" max="10080" placeholder="Min age minutes (default 60)">
+                                <label class="field-label" for="newAccountAgeMinutes">Minimum account age (minutes) <span class="tip" tabindex="0" data-tip="60 = accounts younger than 1 hour are flagged.">?</span></label>
+                                <input id="newAccountAgeMinutes" type="number" min="1" max="10080" placeholder="e.g. 60">
                             </div>
                         </div>
 
@@ -987,7 +1109,8 @@
                             <label class="field-label" for="antiProfileQuarantineRoleSelect">Anti-Profile Quarantine Role</label>
                             <select id="antiProfileQuarantineRoleSelect"><option value="">— Select a role —</option></select>
                             <button class="btn btn-ghost btn-sm" id="antiProfileUseSelectedRoleBtn" style="margin-top:8px;"><i class="fas fa-arrow-down"></i> Use Selected Role</button>
-                            <input type="text" id="antiProfileQuarantineRoleId" class="mono" placeholder="Or paste role ID" style="margin-top:8px;">
+                            <label class="field-label" for="antiProfileQuarantineRoleId">Quarantine role ID (optional) <span class="tip" tabindex="0" data-tip="Role assigned while a profile is under review.">?</span></label>
+                            <input type="text" id="antiProfileQuarantineRoleId" class="mono" placeholder="Paste role ID" style="margin-top:8px;">
                             <div class="field-hint">Used when Anti-Profile action is set to quarantine.</div>
                         </div>
                         <div style="margin-top:8px;">
@@ -1000,7 +1123,8 @@
                         <label class="field-label" for="raidQuarantineRoleSelect">Raid Quarantine Role</label>
                         <select id="raidQuarantineRoleSelect"><option value="">— Select a role —</option></select>
                         <button class="btn btn-ghost btn-sm" id="raidUseSelectedRoleBtn" style="margin-top:8px;"><i class="fas fa-arrow-down"></i> Use Selected Role</button>
-                        <input type="text" id="raidQuarantineRoleId" class="mono" placeholder="Or paste role ID" style="margin-top:8px;">
+                        <label class="field-label" for="raidQuarantineRoleId">Raid quarantine role ID (optional) <span class="tip" tabindex="0" data-tip="Role assigned during raid quarantine mode.">?</span></label>
+                        <input type="text" id="raidQuarantineRoleId" class="mono" placeholder="Paste role ID" style="margin-top:8px;">
                         <div class="field-hint">Used when Raid Mode is enabled with quarantine action.</div>
                     </div>
                 </div>
@@ -1012,8 +1136,8 @@
         </section>
 
         <!-- ── Join-Gate / Verification ── -->
-        <section id="join-gate">
-            <div class="section-title"><i class="fas fa-door-open"></i> Join-Gate & Verification</div>
+        <section data-tab-panel id="join-gate">
+            <div class="section-title"><i class="fas fa-door-open"></i> Join Verification</div>
             <div class="card">
                 <div class="card-header">
                     <div>
@@ -1036,13 +1160,15 @@
                         <label class="field-label" for="joinGateChannelSelect">Verification Channel</label>
                         <select id="joinGateChannelSelect"><option value="">— Select a channel —</option></select>
                         <div class="source-hint" id="joinGateChannelsSourceHint"></div>
-                        <input type="text" id="joinGateChannelId" class="mono" placeholder="Or paste channel ID" style="margin-top:6px;">
+                        <label class="field-label" for="joinGateChannelId">Verification channel ID (optional) <span class="tip" tabindex="0" data-tip="Channel where the verification panel is posted.">?</span></label>
+                        <input type="text" id="joinGateChannelId" class="mono" placeholder="Paste channel ID" style="margin-top:6px;">
                     </div>
                     <div class="field-group">
                         <label class="field-label" for="joinGateRoleSelect">Verified Role</label>
                         <select id="joinGateRoleSelect"><option value="">— Select a role —</option></select>
                         <div class="source-hint" id="joinGateRolesSourceHint"></div>
-                        <input type="text" id="joinGateRoleId" class="mono" placeholder="Or paste role ID" style="margin-top:6px;">
+                        <label class="field-label" for="joinGateRoleId">Pending role ID (optional) <span class="tip" tabindex="0" data-tip="Role given until the member verifies.">?</span></label>
+                        <input type="text" id="joinGateRoleId" class="mono" placeholder="Paste role ID" style="margin-top:6px;">
                     </div>
                 </div>
                 <div class="row" style="margin-top:10px;">
@@ -1077,7 +1203,7 @@
         </section>
 
         <!-- ── Support Ticket System ── -->
-        <section id="tickets">
+        <section data-tab-panel id="tickets">
             <div class="section-title"><i class="fas fa-ticket-alt"></i> Support Ticket System</div>
             <div class="card">
                 <div class="card-header">
@@ -1097,14 +1223,16 @@
                         <select id="ticketCategorySelect">
                             <option value="">— Select Category / Channel —</option>
                         </select>
-                        <input type="text" id="ticketCategoryId" placeholder="Or enter Category ID manually" style="margin-top:6px;">
+                        <label class="field-label" for="ticketCategoryId">Category ID (manual) <span class="tip" tabindex="0" data-tip="Optional: paste a category ID instead of selecting one.">?</span></label>
+                        <input type="text" id="ticketCategoryId" placeholder="Paste category ID" style="margin-top:6px;">
                     </div>
                     <div class="form-group">
                         <label>Support Staff Role</label>
                         <select id="ticketSupportRoleSelect">
                             <option value="">— Select Staff Role —</option>
                         </select>
-                        <input type="text" id="ticketSupportRoleId" placeholder="Or enter Role ID manually" style="margin-top:6px;">
+                        <label class="field-label" for="ticketSupportRoleId">Support role ID (manual) <span class="tip" tabindex="0" data-tip="Optional: paste the support role ID.">?</span></label>
+                        <input type="text" id="ticketSupportRoleId" placeholder="Paste role ID" style="margin-top:6px;">
                     </div>
                 </div>
 
@@ -1122,7 +1250,8 @@
                         <select id="ticketLogChannelSelect">
                             <option value="">— Select Log Channel —</option>
                         </select>
-                        <input type="text" id="ticketLogChannelId" placeholder="Or Channel ID manually" style="margin-top:6px;">
+                        <label class="field-label" for="ticketLogChannelId">Log channel ID (manual) <span class="tip" tabindex="0" data-tip="Optional: paste the transcript/close log channel ID.">?</span></label>
+                        <input type="text" id="ticketLogChannelId" placeholder="Paste channel ID" style="margin-top:6px;">
                     </div>
                 </div>
 
@@ -1157,7 +1286,8 @@
                         <select id="ticketPanelChannelSelect">
                             <option value="">— Select Channel —</option>
                         </select>
-                        <input type="text" id="ticketPanelChannelId" placeholder="Or enter Channel ID" style="margin-top:6px;">
+                        <label class="field-label" for="ticketPanelChannelId">Panel channel ID (manual) <span class="tip" tabindex="0" data-tip="Optional: paste the channel where the ticket panel is posted.">?</span></label>
+                        <input type="text" id="ticketPanelChannelId" placeholder="Paste channel ID" style="margin-top:6px;">
                     </div>
                     <div class="form-group">
                         <label>Button Label</label>
@@ -1214,14 +1344,14 @@
         </section>
 
         <!-- ── Cases & Warnings ── -->
-        <section id="cases">
-            <div class="section-title"><i class="fas fa-folder-open"></i> Cases & Warnings</div>
+        <section data-tab-panel id="cases">
+            <div class="section-title"><i class="fas fa-folder-open"></i> Moderation Cases</div>
             <div class="grid-2">
                 <div class="card">
                     <div class="card-header">
                         <div class="card-title"><i class="fas fa-gavel"></i> Recent Cases</div>
                         <div style="display:flex;gap:8px;">
-                            <input id="casesLimit" type="number" value="100" min="1" max="500" style="width:72px;padding:6px 8px;font-size:0.82rem;">
+                            <input id="casesLimit" title="Number of recent moderation cases to show" aria-label="Cases to show" type="number" value="100" min="1" max="500" style="width:72px;padding:6px 8px;font-size:0.82rem;">
                             <button class="btn btn-secondary btn-sm" id="loadCasesBtn"><i class="fas fa-rotate"></i> Load</button>
                         </div>
                     </div>

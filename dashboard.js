@@ -242,6 +242,7 @@ console.log('✅ API_BASE set correctly - will NOT use window.location.origin');
 console.log('==============================');
 
 let updateInterval;
+let refreshInFlight = false;
 let telegramUser = null;
 
 function persistDashboardUserId(userId) {
@@ -964,6 +965,11 @@ function checkDashboardElements() {
 
 // Update all data
 async function updateAllData() {
+    if (refreshInFlight) {
+        console.log('⏭️ updateAllData() skipped (previous refresh still running)');
+        return;
+    }
+    refreshInFlight = true;
     console.log('📊 updateAllData() called');
     try {
         const runAll = async () => Promise.allSettled([
@@ -1048,6 +1054,8 @@ async function updateAllData() {
         console.error('Error stack:', error.stack);
         // RETHROW the error so calling code can handle it
         throw error;
+    } finally {
+        refreshInFlight = false;
     }
 }
 
@@ -3519,7 +3527,7 @@ window.currentBioWords = [];
 function loadJoinVerificationSettings(config) {
     const jrv = config?.settings?.join_request_verification || {};
     let mode = jrv.verification_mode;
-    if (mode !== 'profile' && mode !== 'captcha' && mode !== 'off') {
+    if (mode !== 'profile' && mode !== 'captcha' && mode !== 'both' && mode !== 'off') {
         mode = jrv.enabled === false ? 'off' : 'captcha';
     }
 
@@ -3596,6 +3604,7 @@ function updateJoinVerificationUI(mode, jrv = null) {
     const hints = {
         captcha: '🧮 Captcha mode: every join request gets a private math captcha. The bio/word checks below run first, then the captcha is sent.',
         profile: '🛡️ Profile Check mode: NO captcha is sent. A request is approved only when the username, display name and bio contain no links/invites and no blocked words. Violations are declined (or banned) automatically.',
+        both: '🧮🛡️ Both mode: profile/bio checks run first, then a private math captcha is sent. A request must pass both checks before it is approved.',
         off: '✅ Disabled: every join request is auto-approved. No captcha and no profile checks are applied.'
     };
     const hintEl = document.getElementById('jrvModeHint');
@@ -3603,7 +3612,7 @@ function updateJoinVerificationUI(mode, jrv = null) {
 
     const captchaOptions = document.getElementById('jrvCaptchaOptions');
     if (captchaOptions) {
-        const showCaptcha = mode === 'captcha';
+        const showCaptcha = mode === 'captcha' || mode === 'both';
         captchaOptions.style.display = showCaptcha ? '' : 'none';
     }
 
@@ -3633,7 +3642,7 @@ window.updateJoinVerificationUI = updateJoinVerificationUI;
 
 function onJoinVerificationModeChange() {
     const mode = document.getElementById('jrvMode')?.value || 'captcha';
-    if (mode === 'profile') {
+    if (mode === 'profile' || mode === 'both') {
         // Profile mode is meaningless without checks: enable all three automatically.
         ['jrvBioCheckLinks', 'jrvBioCheckWords', 'jrvProfileCheckUsername'].forEach((id) => {
             const el = document.getElementById(id);

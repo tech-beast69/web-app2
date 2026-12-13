@@ -22,8 +22,9 @@ const DASHBOARDCONFIG = {
     // Secret access key injected via GitHub Actions Secret WEBAPP_SECRET_KEY
     WEBAPP_SECRET_KEY: window.__ENV_WEBAPP_KEY__ || (INJECTED_SECRET_KEY.startsWith('__') ? '' : INJECTED_SECRET_KEY),
 
-    // Refresh interval in milliseconds (default: 5000ms = 5 seconds)
-    REFRESH_INTERVAL: 5000,
+    // Refresh interval in milliseconds. 30s keeps the Telegram WebApp
+    // responsive; the previous 5s full refresh made every page feel slow.
+    REFRESH_INTERVAL: 30000,
 
     // Browser storage key used by discord-management.html for bearer token
     DISCORD_ADMIN_TOKEN_STORAGE_KEY: 'discord_admin_token',
