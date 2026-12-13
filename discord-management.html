@@ -380,7 +380,7 @@
             display: flex; justify-content: space-between; align-items: center;
             margin-bottom: 10px;
         }
-        .feature-name { font-size: 0.85rem; font-weight: 700; color: var(--text); }
+        .feature-name { font-size: 0.85rem; font-weight: 700; color: var(--text); white-space: nowrap; }
         .feature-fields { display: flex; flex-direction: column; gap: 6px; }
 
         /* ── Preset pills ── */
@@ -393,6 +393,73 @@
         }
         .preset-btn:hover { border-color: var(--accent); color: var(--accent); }
         .preset-btn.active { background: var(--accent-glow); border-color: var(--accent); color: var(--accent); }
+        .preset-badge {
+            display: inline-block;
+            margin-left: 4px;
+            padding: 2px 6px;
+            border-radius: 999px;
+            background: var(--accent-glow);
+            color: var(--accent);
+            font-size: 0.58rem;
+            font-weight: 800;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            vertical-align: middle;
+        }
+        .preset-help {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            line-height: 1.55;
+            margin: 8px 0 12px;
+        }
+        .tip {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 16px;
+            height: 16px;
+            margin-left: 4px;
+            border-radius: 50%;
+            border: 1px solid var(--border);
+            color: var(--text-muted);
+            font-size: 0.66rem;
+            font-weight: 800;
+            line-height: 1;
+            cursor: help;
+            position: relative;
+            background: rgba(255,255,255,0.04);
+            flex: 0 0 auto;
+            vertical-align: middle;
+        }
+        .tip:hover, .tip:focus {
+            color: #fff;
+            border-color: var(--accent);
+            outline: none;
+        }
+        .tip::after {
+            content: attr(data-tip);
+            position: absolute;
+            left: 50%;
+            bottom: calc(100% + 8px);
+            transform: translateX(-50%);
+            width: max-content;
+            max-width: min(260px, 72vw);
+            padding: 8px 10px;
+            border-radius: 8px;
+            background: #0b1218;
+            color: #dbe7f3;
+            border: 1px solid var(--border);
+            font-size: 0.72rem;
+            font-weight: 400;
+            line-height: 1.45;
+            text-align: left;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.15s;
+            z-index: 300;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.45);
+        }
+        .tip:hover::after, .tip:focus::after { opacity: 1; }
 
         /* ── Advanced toggle ── */
         .advanced-toggle {
@@ -808,9 +875,9 @@
                     <div class="card-title"><i class="fas fa-boxes-stacked"></i> AutoMod Rules</div>
                     <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
                         <div class="preset-group">
-                            <button class="preset-btn" id="presetRelaxedBtn">Relaxed</button>
-                            <button class="preset-btn" id="presetBalancedBtn">Balanced</button>
-                            <button class="preset-btn" id="presetStrictBtn">Strict</button>
+                            <button class="preset-btn" id="presetRelaxedBtn" title="High limits, warnings only (learning mode).">Relaxed</button>
+                            <button class="preset-btn" id="presetBalancedBtn" title="Recommended: moderate limits, standard mode.">Balanced <span class="preset-badge">Recommended</span></button>
+                            <button class="preset-btn" id="presetStrictBtn" title="Low limits, delete + timeout (aggressive mode).">Strict</button>
                         </div>
                         <div style="display:flex;gap:8px;align-items:center;">
                             <span class="save-status" id="filterSaveStatus"></span>
@@ -818,6 +885,10 @@
                         </div>
                     </div>
                 </div>
+                <p class="preset-help">
+                    <b>Relaxed</b> = high limits + warnings only · <b>Balanced</b> = recommended for most servers · <b>Strict</b> = low limits + delete/timeout.
+                    Presets only change the limits below — review, then click <b>Save All Filters</b>.
+                </p>
                 <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:14px;">
                     Action labels use plain language. Internally these map to the same moderation actions.
                 </p>

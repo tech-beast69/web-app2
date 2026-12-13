@@ -1134,15 +1134,29 @@
             }
         }
 
-        if (els.presetRelaxedBtn) els.presetRelaxedBtn.addEventListener("click", () => { applyPreset(true); setDirtyStatus(els.filterSaveStatus); notify("Relaxed preset applied", "info"); });
-        if (els.presetBalancedBtn) els.presetBalancedBtn.addEventListener("click", () => { applyPreset(false); setDirtyStatus(els.filterSaveStatus); notify("Balanced preset applied", "info"); });
+        function markPreset(activeId) {
+            ["presetRelaxedBtn", "presetBalancedBtn", "presetStrictBtn"].forEach(id => {
+                const btn = document.getElementById(id);
+                if (btn) btn.classList.toggle("active", id === activeId);
+            });
+        }
+
+        if (els.presetRelaxedBtn) els.presetRelaxedBtn.addEventListener("click", () => {
+            applyPreset(true); markPreset("presetRelaxedBtn"); setDirtyStatus(els.filterSaveStatus);
+            notify("Relaxed applied: 10 msgs / 8 mentions / 5 warns (warn only). Review, then Save All Filters.", "info");
+        });
+        if (els.presetBalancedBtn) els.presetBalancedBtn.addEventListener("click", () => {
+            applyPreset(false); markPreset("presetBalancedBtn"); setDirtyStatus(els.filterSaveStatus);
+            notify("Balanced applied: 5 msgs / 4 mentions / 3 warns (standard). Review, then Save All Filters.", "info");
+        });
         if (els.presetStrictBtn) els.presetStrictBtn.addEventListener("click", () => {
             if (els.antiSpamLimit) els.antiSpamLimit.value = 3;
             if (els.mentionLimit) els.mentionLimit.value = 2;
             if (els.warnMax) els.warnMax.value = 2;
             enforceMode("aggressive");
+            markPreset("presetStrictBtn");
             setDirtyStatus(els.filterSaveStatus);
-            notify("Strict preset applied", "info");
+            notify("Strict applied: 3 msgs / 2 mentions / 2 warns (aggressive). Review, then Save All Filters.", "info");
         });
 
         // Advanced toggle
@@ -1419,6 +1433,126 @@
         }
     }
 
+    /* ── Field labels & help ── */
+    const FIELD_META = {
+        antiSpamAction: { label: "Punishment", help: "What happens when the message limit is exceeded." },
+        antiSpamLimit: { label: "Max messages", help: "Messages allowed inside the time window before action." },
+        antiSpamWindow: { label: "Time window (seconds)", help: "How long the message count is measured over." },
+        duplicateLimit: { label: "Duplicate messages", help: "The same message repeated this many times triggers spam." },
+        spamTimeoutSeconds: { label: "Timeout duration (seconds)", help: "Used when the punishment is Timeout." },
+        antiMentionAction: { label: "Punishment", help: "Action when too many mentions are sent." },
+        mentionLimit: { label: "Max mentions", help: "Mentions allowed in one message." },
+        mentionTimeoutSeconds: { label: "Timeout duration (seconds)", help: "Used when the punishment is Timeout." },
+        antiEveryoneAction: { label: "Punishment", help: "Action for @everyone / @here abuse." },
+        everyoneMentionLimit: { label: "Allowed @everyone mentions", help: "0 = block every @everyone / @here mention." },
+        antiLinkAction: { label: "Punishment", help: "Action for links outside the allowed domains." },
+        allowDomains: { label: "Allowed domains", help: "One domain per line. Links to these domains are allowed." },
+        antiInviteAction: { label: "Punishment", help: "Action for Discord invite links." },
+        warnEscalationAction: { label: "Punishment at warn cap", help: "Action applied when a user reaches the warn cap." },
+        warnMax: { label: "Warn cap", help: "Number of warnings before escalation." },
+        warnEscalationTimeoutSeconds: { label: "Timeout duration (seconds)", help: "Used when escalation is Timeout." },
+        antiEmojiAction: { label: "Punishment", help: "Action when the emoji limit is exceeded." },
+        emojiLimit: { label: "Max emojis", help: "Emojis allowed per message." },
+        antiLineAction: { label: "Punishment", help: "Action when the line limit is exceeded." },
+        lineLimit: { label: "Max lines", help: "Line breaks allowed per message." },
+        antiLongAction: { label: "Punishment", help: "Action when the character limit is exceeded." },
+        charLimit: { label: "Max characters", help: "Characters allowed per message." },
+        antiCapsAction: { label: "Punishment", help: "Action when the CAPS ratio is exceeded." },
+        capsRatio: { label: "CAPS ratio", help: "0.8 = 80% uppercase. Range 0.1–1.0." },
+        capsMinLength: { label: "Minimum message length", help: "Messages shorter than this are ignored by CAPS guard." },
+        antiAttachmentAction: { label: "Punishment", help: "Action when the attachment limit is exceeded." },
+        attachmentLimit: { label: "Max attachments", help: "Files/images allowed per message." },
+        newAccountAction: { label: "Punishment", help: "Action for accounts younger than the minimum age." },
+        newAccountAgeMinutes: { label: "Minimum account age (minutes)", help: "60 = accounts younger than 1 hour are flagged." },
+        antiProfileQuarantineRoleId: { label: "Quarantine role ID (optional)", help: "Role assigned while a profile is under review." },
+        raidQuarantineRoleId: { label: "Raid quarantine role ID (optional)", help: "Role assigned during raid quarantine mode." },
+        joinGateChannelId: { label: "Verification channel ID (optional)", help: "Channel where the verification panel is posted." },
+        joinGateRoleId: { label: "Pending role ID (optional)", help: "Role given until the member verifies." },
+        ticketCategoryId: { label: "Category ID (manual)", help: "Optional: paste a category ID instead of selecting one." },
+        ticketSupportRoleId: { label: "Support role ID (manual)", help: "Optional: paste the support role ID." },
+        ticketLogChannelId: { label: "Log channel ID (manual)", help: "Optional: paste the transcript/close log channel ID." },
+        ticketPanelChannelId: { label: "Panel channel ID (manual)", help: "Optional: paste the channel where the ticket panel is posted." }
+    };
+
+    const FEATURE_HELP = {
+        enabled: "Master switch. When off, no automod action runs.",
+        exemptAdmins: "Admins and bots are ignored by automod.",
+        raidModeEnabled: "Temporarily applies stricter limits during a raid.",
+        antiSpamEnabled: "Flags users who send too many messages in a short window.",
+        antiMentionEnabled: "Flags messages with too many @mentions.",
+        antiEveryoneEnabled: "Flags @everyone / @here mentions (except allowed ones).",
+        antiLinkEnabled: "Deletes links that are not in the allowed domains list.",
+        antiInviteEnabled: "Deletes Discord invite links.",
+        warnEscalationEnabled: "Automatically punishes a user after they reach the warning cap.",
+        antiEmojiEnabled: "Flags messages with too many emojis.",
+        antiLineEnabled: "Flags messages with too many line breaks.",
+        antiLongEnabled: "Flags messages longer than the character limit.",
+        antiCapsEnabled: "Flags messages with too many capital letters.",
+        antiAttachmentEnabled: "Flags messages with too many attachments.",
+        newAccountGuardEnabled: "Flags accounts younger than the minimum age.",
+        antiProfileEnabled: "Checks member profiles/bios for links and blocked words.",
+        joinGateEnabled: "Requires new members to verify before they can chat.",
+        joinGateKick: "Kick the user if they fail verification.",
+        joinGateRemoveOnFail: "Remove the pending role if verification fails.",
+        ticketEnabled: "Enables private support ticket channels."
+    };
+
+    function appendTip(target, text) {
+        if (!target || !text || target.querySelector(".tip")) return;
+        const tip = document.createElement("span");
+        tip.className = "tip";
+        tip.tabIndex = 0;
+        tip.dataset.tip = text;
+        tip.textContent = "?";
+        tip.setAttribute("role", "button");
+        tip.setAttribute("aria-label", text);
+        target.appendChild(document.createTextNode(" "));
+        target.appendChild(tip);
+    }
+
+    function addFieldLabels() {
+        const skip = new Set(["casesLimit"]);
+        const selector = 'input:not([type="checkbox"]):not([type="hidden"]):not([type="button"]):not([type="submit"]), select, textarea';
+        document.querySelectorAll(selector).forEach(el => {
+            if (!el.id || skip.has(el.id) || el.dataset.labelAdded) return;
+            const meta = FIELD_META[el.id];
+            if (!meta) return;
+            if (el.closest("label")) return;
+            const existing = document.querySelector(`label[for="${el.id}"]`);
+            if (existing) { appendTip(existing, meta.help); return; }
+            const prev = el.previousElementSibling;
+            if (prev && prev.tagName === "LABEL") { appendTip(prev, meta.help); return; }
+            const label = document.createElement("label");
+            label.className = "field-label";
+            label.htmlFor = el.id;
+            label.textContent = meta.label;
+            appendTip(label, meta.help);
+            el.parentNode.insertBefore(label, el);
+            el.dataset.labelAdded = "1";
+        });
+        const cases = document.getElementById("casesLimit");
+        if (cases) {
+            cases.title = "Number of recent moderation cases to show";
+            cases.setAttribute("aria-label", "Cases to show");
+        }
+    }
+
+    function addFeatureTips() {
+        Object.entries(FEATURE_HELP).forEach(([id, help]) => {
+            const cb = document.getElementById(id);
+            if (!cb) return;
+            cb.title = help;
+            const card = cb.closest(".feature-card");
+            const row = cb.closest(".toggle-row");
+            let target = (card && card.querySelector(".feature-name")) || (row && row.querySelector(".toggle-label"));
+            if (!target) {
+                const cardEl = cb.closest(".card");
+                target = cardEl && cardEl.querySelector(".card-title");
+            }
+            appendTip(target, help);
+        });
+    }
+
     /* ── Tabs ── */
     const TAB_GROUPS = {
         overview: ["overview"],
@@ -1454,6 +1588,8 @@
     function init() {
         getAdminId();
         humanizeActionSelects();
+        addFieldLabels();
+        addFeatureTips();
         initTabs();
         renderServers();
         bindEvents();
