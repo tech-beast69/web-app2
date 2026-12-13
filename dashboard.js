@@ -263,7 +263,7 @@ function withAdminId(url, userId) {
         if (normalized && !resolved.searchParams.get('admin_id') && !resolved.searchParams.get('user_id')) {
             resolved.searchParams.set('admin_id', normalized);
         }
-        resolved.searchParams.set('v', '20261211');
+        resolved.searchParams.set('v', '20261213');
         if (window.location.hash && !resolved.hash) {
             resolved.hash = window.location.hash;
         }
