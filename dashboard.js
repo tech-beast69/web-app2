@@ -2496,16 +2496,31 @@ async function tgAlert(message) {
 }
 
 // Telegram-native confirm with a graceful fallback for plain browsers.
-async function tgConfirm(message) {
+// Telegram's showConfirm(message, callback) is callback-based and returns
+// undefined; newer clients return a Promise. Support both, otherwise
+// `await tg.showConfirm(...)` yields undefined and every confirm-gated action
+// (e.g. removing a blocklist word) is silently cancelled.
+function tgConfirm(message) {
     const tg = window.Telegram && window.Telegram.WebApp;
-    if (tg && typeof tg.showConfirm === 'function') {
-        try {
-            return await tg.showConfirm(message);
-        } catch (_) {
-            // showConfirm unavailable (older Bot API / basic mode) — fall through.
-        }
+    if (!tg || typeof tg.showConfirm !== 'function') {
+        return Promise.resolve(window.confirm(message));
     }
-    return window.confirm(message);
+    return new Promise((resolve) => {
+        let settled = false;
+        const done = (ok) => {
+            if (settled) return;
+            settled = true;
+            resolve(Boolean(ok));
+        };
+        try {
+            const ret = tg.showConfirm(message, done);
+            if (ret && typeof ret.then === 'function') {
+                ret.then(done, () => done(false));
+            }
+        } catch (_) {
+            done(window.confirm(message));
+        }
+    });
 }
 
 // Show loading overlay
