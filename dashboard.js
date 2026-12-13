@@ -263,7 +263,7 @@ function withAdminId(url, userId) {
         if (normalized && !resolved.searchParams.get('admin_id') && !resolved.searchParams.get('user_id')) {
             resolved.searchParams.set('admin_id', normalized);
         }
-        resolved.searchParams.set('v', '4.2');
+        resolved.searchParams.set('v', '20261211');
         if (window.location.hash && !resolved.hash) {
             resolved.hash = window.location.hash;
         }
@@ -296,8 +296,8 @@ function updateManagementLinks(userId) {
     });
 
     [
-        { selector: 'a[href="discord-management.html"]', fallback: 'discord-management.html' },
-        { selector: 'a[href="group-management.html"]', fallback: 'group-management.html' }
+        { selector: 'a[href^="discord-management.html"]', fallback: 'discord-management.html' },
+        { selector: 'a[href^="group-management.html"]', fallback: 'group-management.html' }
     ].forEach(({ selector, fallback }) => {
         document.querySelectorAll(selector).forEach((link) => {
             if (processed.has(link)) {
