@@ -4844,14 +4844,15 @@ async function loadGroupVipMembers() {
     if (tableBody) {
         tableBody.innerHTML = `
             <tr>
-                <td colspan="5" style="text-align: center; padding: 24px; color: #777;">
+                <td colspan="6" style="text-align: center; padding: 24px; color: #777;">
                     <i class="fas fa-spinner fa-spin"></i> Loading VIP members...
                 </td>
             </tr>`;
     }
     try {
         const apiBase = getActiveApiBase();
-        const res = await fetch(`${apiBase}/api/group/${currentGroupId}/premium-members`, {
+        const res = await fetch(`${apiBase}/api/group/${currentGroupId}/premium-members?t=${Date.now()}`, {
+            cache: 'no-store',
             headers: getWebappHeaders()
         });
         if (res.status === 403) {
@@ -4872,8 +4873,8 @@ async function loadGroupVipMembers() {
         const total = allGroupVipMembers.length;
         let active = 0, expiring = 0, expired = 0;
         allGroupVipMembers.forEach(m => {
-            if (m.status === 'expired' || m.days_left < 0) expired++;
-            else if (m.status === 'expiring' || m.days_left <= 3) expiring++;
+            if (m.status_code === 'expired' || m.days_left < 0) expired++;
+            else if (m.status_code === 'expiring' || m.days_left <= 3) expiring++;
             else active++;
         });
 
@@ -4894,7 +4895,7 @@ async function loadGroupVipMembers() {
         if (tableBody) {
             tableBody.innerHTML = `
                 <tr>
-                    <td colspan="5" style="text-align: center; padding: 20px; color: #ff6666;">
+                    <td colspan="6" style="text-align: center; padding: 20px; color: #ff6666;">
                         Failed to load members: ${e.message}
                     </td>
                 </tr>`;
@@ -4910,9 +4911,9 @@ function filterVipMembersTable() {
         const uid = String(m.user_id || '');
         if (q && !uid.includes(q)) return false;
         if (statusFilter === 'all') return true;
-        if (statusFilter === 'active') return m.status === 'active' && m.days_left > 3;
-        if (statusFilter === 'expiring') return m.status === 'expiring' || (m.days_left >= 0 && m.days_left <= 3);
-        if (statusFilter === 'expired') return m.status === 'expired' || m.days_left < 0;
+        if (statusFilter === 'active') return (m.status_code === 'active' || m.status === 'active') && m.days_left > 3;
+        if (statusFilter === 'expiring') return m.status_code === 'expiring' || m.status === 'expiring' || (m.days_left >= 0 && m.days_left <= 3);
+        if (statusFilter === 'expired') return m.status_code === 'expired' || m.status === 'expired' || m.days_left < 0;
         return true;
     });
 
@@ -4926,7 +4927,7 @@ function renderVipMembersTable(members) {
     if (!members || members.length === 0) {
         tbody.innerHTML = `
             <tr>
-                <td colspan="5" style="text-align: center; padding: 28px; color: #777;">
+                <td colspan="6" style="text-align: center; padding: 28px; color: #777;">
                     <i class="fas fa-user-slash" style="font-size: 24px; margin-bottom: 8px; display: block; opacity: 0.5;"></i>
                     No VIP members found
                 </td>
@@ -4937,7 +4938,7 @@ function renderVipMembersTable(members) {
     tbody.innerHTML = members.map(m => {
         let statusBadge = '';
         let timeLeftStr = '';
-        if (m.status === 'expired' || m.days_left < 0) {
+        if (m.status_code === 'expired' || m.status === 'expired' || m.days_left < 0) {
             statusBadge = '<span style="background: rgba(255, 77, 77, 0.15); color: #ff6666; border: 1px solid rgba(255, 77, 77, 0.3); padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600;">Expired</span>';
             const ago = Math.abs(m.days_left);
             timeLeftStr = `<span style="color: #ff6666;">${ago === 0 ? 'Today' : ago + 'd ago'}</span>`;
@@ -4954,6 +4955,7 @@ function renderVipMembersTable(members) {
 
         const safeId = escapeHtml(String(m.user_id));
         const safeExpiry = escapeHtml(String(m.expiry || '—'));
+        const grantedDays = Number.isFinite(Number(m.days_granted)) ? `${Number(m.days_granted)}d` : '—';
 
         return `
             <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
@@ -4961,11 +4963,15 @@ function renderVipMembersTable(members) {
                     <i class="fas fa-user-circle" style="color: #888; margin-right: 6px;"></i>${safeId}
                 </td>
                 <td style="padding: 10px 8px;">${statusBadge}</td>
+                <td style="padding: 10px 8px; font-size: 12px; color: #d8b4fe; font-weight: 600;">${grantedDays}</td>
                 <td style="padding: 10px 8px; font-size: 12px;">${timeLeftStr}</td>
                 <td style="padding: 10px 8px; font-size: 12px; color: #bbb;">${safeExpiry}</td>
                 <td style="padding: 10px 8px; text-align: right;">
                     <button onclick="extendGroupVipMember('${safeId}')" title="Extend VIP" style="background: rgba(0, 136, 204, 0.15); color: #4da6ff; border: 1px solid rgba(0, 136, 204, 0.3); padding: 4px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; margin-right: 4px;">
                         <i class="fas fa-plus"></i> Extend
+                    </button>
+                    <button onclick="setGroupVipMember('${safeId}')" title="Set exact days from today" style="background: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); padding: 4px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; margin-right: 4px;">
+                        <i class="fas fa-pen"></i> Set
                     </button>
                     <button onclick="deleteGroupVipMember('${safeId}')" title="Remove VIP" style="background: rgba(255, 77, 77, 0.15); color: #ff6666; border: 1px solid rgba(255, 77, 77, 0.3); padding: 4px 10px; border-radius: 6px; font-size: 12px; cursor: pointer;">
                         <i class="fas fa-trash-alt"></i>
@@ -5069,6 +5075,48 @@ async function extendGroupVipMember(targetUserId) {
         }
     } catch (e) {
         console.error('Error extending VIP member:', e);
+        if (typeof showNotification === 'function') {
+            showNotification(`Failed: ${e.message}`, 'error');
+        } else {
+            await tgAlert(`Failed: ${e.message}`);
+        }
+    }
+}
+
+async function setGroupVipMember(targetUserId) {
+    if (!currentGroupId || !targetUserId) return;
+    const daysStr = prompt(`Set VIP expiry for user ${targetUserId} to how many days from today?`, '30');
+    if (daysStr === null) return;
+    const days = parseInt(daysStr, 10);
+    if (isNaN(days) || days < 1) {
+        await tgAlert('Please enter a valid positive number of days.');
+        return;
+    }
+
+    try {
+        const apiBase = getActiveApiBase();
+        const res = await fetch(`${apiBase}/api/group/${currentGroupId}/premium-members/update`, {
+            method: 'POST',
+            headers: getWebappHeaders({ 'Content-Type': 'application/json' }),
+            body: JSON.stringify({
+                user_id: targetUserId,
+                days: days,
+                action: 'set'
+            })
+        });
+        const data = await res.json();
+        if (data.success) {
+            await loadGroupVipMembers();
+            if (typeof showNotification === 'function') {
+                showNotification(`User ${targetUserId} set until ${data.expiry}!`, 'success');
+            } else {
+                await tgAlert(`User ${targetUserId} set until ${data.expiry}!`);
+            }
+        } else {
+            throw new Error(data.error || 'Failed to set member days');
+        }
+    } catch (e) {
+        console.error('Error setting VIP member days:', e);
         if (typeof showNotification === 'function') {
             showNotification(`Failed: ${e.message}`, 'error');
         } else {
