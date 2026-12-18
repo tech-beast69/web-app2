@@ -4844,7 +4844,7 @@ async function loadGroupVipMembers() {
     if (tableBody) {
         tableBody.innerHTML = `
             <tr>
-                <td colspan="6" style="text-align: center; padding: 24px; color: #777;">
+                <td colspan="7" style="text-align: center; padding: 24px; color: #777;">
                     <i class="fas fa-spinner fa-spin"></i> Loading VIP members...
                 </td>
             </tr>`;
@@ -4895,7 +4895,7 @@ async function loadGroupVipMembers() {
         if (tableBody) {
             tableBody.innerHTML = `
                 <tr>
-                    <td colspan="6" style="text-align: center; padding: 20px; color: #ff6666;">
+                    <td colspan="7" style="text-align: center; padding: 20px; color: #ff6666;">
                         Failed to load members: ${e.message}
                     </td>
                 </tr>`;
@@ -4927,7 +4927,7 @@ function renderVipMembersTable(members) {
     if (!members || members.length === 0) {
         tbody.innerHTML = `
             <tr>
-                <td colspan="6" style="text-align: center; padding: 28px; color: #777;">
+                <td colspan="7" style="text-align: center; padding: 28px; color: #777;">
                     <i class="fas fa-user-slash" style="font-size: 24px; margin-bottom: 8px; display: block; opacity: 0.5;"></i>
                     No VIP members found
                 </td>
@@ -4956,6 +4956,13 @@ function renderVipMembersTable(members) {
         const safeId = escapeHtml(String(m.user_id));
         const safeExpiry = escapeHtml(String(m.expiry || '—'));
         const grantedDays = Number.isFinite(Number(m.days_granted)) ? `${Number(m.days_granted)}d` : '—';
+        const lastRenewRaw = m.last_renewed_at ? String(m.last_renewed_at) : '';
+        const lastRenewDays = Number(m.last_renew_days || 0);
+        const renewCount = Number(m.renewal_count || 0);
+        const lastRenew = lastRenewRaw
+            ? `${escapeHtml(lastRenewRaw.slice(0, 10))}${lastRenewDays > 0 ? ` <span style="color:#4da6ff;font-size:11px;">+${lastRenewDays}d</span>` : ''}`
+            : '—';
+        const lastRenewTitle = renewCount > 0 ? `Renewed ${renewCount} time${renewCount === 1 ? '' : 's'}` : '';
 
         return `
             <tr style="border-bottom: 1px solid rgba(255,255,255,0.06);">
@@ -4966,9 +4973,10 @@ function renderVipMembersTable(members) {
                 <td style="padding: 10px 8px; font-size: 12px; color: #d8b4fe; font-weight: 600;">${grantedDays}</td>
                 <td style="padding: 10px 8px; font-size: 12px;">${timeLeftStr}</td>
                 <td style="padding: 10px 8px; font-size: 12px; color: #bbb;">${safeExpiry}</td>
+                <td style="padding: 10px 8px; font-size: 12px; color: #bbb;" title="${escapeHtml(lastRenewTitle)}">${lastRenew}</td>
                 <td style="padding: 10px 8px; text-align: right;">
-                    <button onclick="extendGroupVipMember('${safeId}')" title="Extend VIP" style="background: rgba(0, 136, 204, 0.15); color: #4da6ff; border: 1px solid rgba(0, 136, 204, 0.3); padding: 4px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; margin-right: 4px;">
-                        <i class="fas fa-plus"></i> Extend
+                    <button onclick="renewGroupVipMember('${safeId}')" title="Renew VIP membership" style="background: rgba(0, 136, 204, 0.15); color: #4da6ff; border: 1px solid rgba(0, 136, 204, 0.3); padding: 4px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; margin-right: 4px;">
+                        <i class="fas fa-sync-alt"></i> Renew Days
                     </button>
                     <button onclick="setGroupVipMember('${safeId}')" title="Set exact days from today" style="background: rgba(168, 85, 247, 0.15); color: #c084fc; border: 1px solid rgba(168, 85, 247, 0.3); padding: 4px 10px; border-radius: 6px; font-size: 12px; cursor: pointer; margin-right: 4px;">
                         <i class="fas fa-pen"></i> Set
@@ -5021,13 +5029,15 @@ async function submitAddVipMember() {
         });
         const data = await res.json();
         if (data.success) {
+            const expiry = data.expiry || data.member?.expiry || 'updated date';
+            const actionLabel = data.last_renewed_at ? 'renewed' : 'added';
             userIdInput.value = '';
             toggleAddVipMemberForm();
             await loadGroupVipMembers();
             if (typeof showNotification === 'function') {
-                showNotification(`User ${targetUserId} added as VIP until ${data.expiry}!`, 'success');
+                showNotification(`User ${targetUserId} ${actionLabel} as VIP until ${expiry}!`, 'success');
             } else {
-                await tgAlert(`User ${targetUserId} added as VIP until ${data.expiry}!`);
+                await tgAlert(`User ${targetUserId} ${actionLabel} as VIP until ${expiry}!`);
             }
         } else {
             throw new Error(data.error || 'Failed to add member');
@@ -5042,13 +5052,13 @@ async function submitAddVipMember() {
     }
 }
 
-async function extendGroupVipMember(targetUserId) {
+async function renewGroupVipMember(targetUserId) {
     if (!currentGroupId || !targetUserId) return;
-    const daysStr = prompt(`Extend VIP for user ${targetUserId} by how many days?`, '30');
+    const daysStr = prompt(`Renew VIP for user ${targetUserId} by how many days?`, '30');
     if (daysStr === null) return;
     const days = parseInt(daysStr, 10);
-    if (isNaN(days) || days < 1) {
-        await tgAlert('Please enter a valid positive number of days.');
+    if (isNaN(days) || days < 1 || days > 3650) {
+        await tgAlert('Please enter a valid number of days between 1 and 3650.');
         return;
     }
 
@@ -5059,28 +5069,34 @@ async function extendGroupVipMember(targetUserId) {
             headers: getWebappHeaders({ 'Content-Type': 'application/json' }),
             body: JSON.stringify({
                 user_id: targetUserId,
-                days: days
+                days: days,
+                action: 'extend'
             })
         });
         const data = await res.json();
         if (data.success) {
+            const expiry = data.new_expiry || data.expiry || 'updated date';
             await loadGroupVipMembers();
             if (typeof showNotification === 'function') {
-                showNotification(`User ${targetUserId} extended until ${data.expiry}!`, 'success');
+                showNotification(`User ${targetUserId} renewed by ${days} days until ${expiry}!`, 'success');
             } else {
-                await tgAlert(`User ${targetUserId} extended until ${data.expiry}!`);
+                await tgAlert(`User ${targetUserId} renewed by ${days} days until ${expiry}!`);
             }
         } else {
-            throw new Error(data.error || 'Failed to extend member');
+            throw new Error(data.error || 'Failed to renew member');
         }
     } catch (e) {
-        console.error('Error extending VIP member:', e);
+        console.error('Error renewing VIP member:', e);
         if (typeof showNotification === 'function') {
             showNotification(`Failed: ${e.message}`, 'error');
         } else {
             await tgAlert(`Failed: ${e.message}`);
         }
     }
+}
+
+async function extendGroupVipMember(targetUserId) {
+    return renewGroupVipMember(targetUserId);
 }
 
 async function setGroupVipMember(targetUserId) {
@@ -5106,11 +5122,12 @@ async function setGroupVipMember(targetUserId) {
         });
         const data = await res.json();
         if (data.success) {
+            const expiry = data.new_expiry || data.expiry || 'updated date';
             await loadGroupVipMembers();
             if (typeof showNotification === 'function') {
-                showNotification(`User ${targetUserId} set until ${data.expiry}!`, 'success');
+                showNotification(`User ${targetUserId} set until ${expiry}!`, 'success');
             } else {
-                await tgAlert(`User ${targetUserId} set until ${data.expiry}!`);
+                await tgAlert(`User ${targetUserId} set until ${expiry}!`);
             }
         } else {
             throw new Error(data.error || 'Failed to set member days');

@@ -858,7 +858,7 @@
                                     </h4>
                                     <div class="vip-top-btns">
                                         <button class="btn-primary vip-btn-add-member" onclick="toggleAddVipMemberForm()">
-                                            <i class="fas fa-user-plus"></i> Add VIP Member
+                                            <i class="fas fa-user-plus"></i> Add / Renew VIP
                                         </button>
                                         <button class="btn-secondary vip-btn-refresh" onclick="loadGroupVipMembers()" title="Refresh">
                                             <i class="fas fa-sync-alt"></i>
@@ -879,7 +879,7 @@
                                         </div>
                                         <div class="vip-add-actions">
                                             <button class="btn-primary vip-btn-add" onclick="submitAddVipMember()">
-                                                <i class="fas fa-plus"></i> Add
+                                                <i class="fas fa-plus"></i> Add / Renew
                                             </button>
                                             <button class="btn-secondary vip-btn-cancel" onclick="toggleAddVipMemberForm()">
                                                 Cancel
@@ -929,19 +929,20 @@
                                                 <th>Days Granted</th>
                                                 <th>Time Left</th>
                                                 <th>Expiry Date</th>
+                                                <th>Last Renew</th>
                                                 <th style="text-align: right;">Actions</th>
                                             </tr>
                                         </thead>
                                         <tbody id="vipMembersTableBody">
                                             <tr>
-                                                <td colspan="6" style="text-align: center; padding: 24px; color: #777;">
+                                                <td colspan="7" style="text-align: center; padding: 24px; color: #777;">
                                                     <i class="fas fa-spinner fa-spin"></i> Loading VIP members...
                                                 </td>
                                             </tr>
                                         </tbody>
                                     </table>
                                     <p class="setting-description" style="margin-top: 8px;">
-                                        Days Granted = total days assigned. Time Left = days until the expiry date. Use <b>Set</b> to set an exact duration from today, or <b>Extend</b> to add days.
+                                        Days Granted = total days assigned. Time Left = days until the expiry date. Last Renew = latest renewal date/days added. Use <b>Renew Days</b> to add days, or <b>Set</b> to set an exact duration from today.
                                     </p>
                                 </div>
                             </div>
@@ -1062,7 +1063,7 @@
     </div>
 
     <script src="config.js?v=20261213"></script>
-    <script src="dashboard.js?v=20261220"></script>
+    <script src="dashboard.js?v=20261221"></script>
 </body>
 
 </html>
